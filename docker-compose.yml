@@ -1,0 +1,33 @@
+version: "3.8"
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: hospital_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  backend:
+    build: "./backend"
+    restart: always
+    environment:
+      DATABASE_URL: postgres://user:password@db:5432/hospital_db
+      NODE_ENV: production
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+  frontend:
+    build: "./frontend"
+    ports:
+      - "5173:5173"
+    restart: always
+volumes:
+  db-data:
+# docker compose build --no-cache
+# docker compose up

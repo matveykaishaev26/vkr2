@@ -1,0 +1,56 @@
+# ========================
+# Node.js
+# ========================
+
+# Backend
+/backend/node_modules/
+
+# Frontend
+/frontend/node_modules/
+
+# ========================
+# Build / Output
+# ========================
+
+# Backend (если есть сборка, например с Nest.js)
+backend/dist/
+
+# Frontend (React, Vite, Next.js)
+frontend/dist/
+frontend/.next/
+frontend/.vite/
+frontend/build/
+
+# ========================
+# Environment
+# ========================
+
+*.env
+*.env.local
+*.env.development
+*.env.production
+
+# ========================
+# OS / Editor
+# ========================
+
+# Mac
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# VSCode
+.vscode/
+
+# ========================
+# Logs
+# ========================
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+node_modules

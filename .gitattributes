@@ -1,0 +1,8 @@
+# Все текстовые файлы нормализуем в LF
+* text=auto
+
+# Конкретные типы файлов
+*.js text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
