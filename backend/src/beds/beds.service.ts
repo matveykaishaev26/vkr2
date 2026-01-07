@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { db } from '../db/db.module';
 import { beds, rooms, wards } from '../db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 @Injectable()
 export class BedsService {
@@ -21,6 +21,40 @@ export class BedsService {
       .from(beds)
       .leftJoin(rooms, eq(beds.roomId, rooms.id))
       .leftJoin(wards, eq(rooms.wardId, wards.id));
+  }
+
+  async findAllPaginated(page = 1, limit = 10) {
+    const safePage = page < 1 ? 1 : page;
+    const safeLimit = limit < 1 ? 10 : limit;
+    const offset = (safePage - 1) * safeLimit;
+
+    const totalResult = await this.database
+      .select({ count: sql<number>`count(*)` })
+      .from(beds);
+    const total = Number(totalResult[0]?.count ?? 0);
+
+    const data = await this.database
+      .select({
+        id: beds.id,
+        roomId: beds.roomId,
+        bedNumber: beds.bedNumber,
+        bedType: beds.bedType,
+        status: beds.status,
+        room: rooms,
+        ward: wards,
+      })
+      .from(beds)
+      .leftJoin(rooms, eq(beds.roomId, rooms.id))
+      .leftJoin(wards, eq(rooms.wardId, wards.id))
+      .limit(safeLimit)
+      .offset(offset);
+
+    return {
+      data,
+      page: safePage,
+      limit: safeLimit,
+      total,
+    };
   }
 
   async findOne(id: number) {

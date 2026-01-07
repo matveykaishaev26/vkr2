@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { db } from '../db/db.module';
 import { users } from '../db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 @Injectable()
 export class OperatorsService {
@@ -13,6 +13,34 @@ export class OperatorsService {
     return allUsers
       .filter(u => u.role === 'OPERATOR')
       .map(({ password: _, ...user }) => user);
+  }
+
+  async findAllPaginated(page = 1, limit = 10) {
+    const safePage = page < 1 ? 1 : page;
+    const safeLimit = limit < 1 ? 10 : limit;
+    const offset = (safePage - 1) * safeLimit;
+
+    const totalResult = await this.database
+      .select({ count: sql<number>`count(*)` })
+      .from(users)
+      .where(eq(users.role, 'OPERATOR'));
+    const total = Number(totalResult[0]?.count ?? 0);
+
+    const allUsers = await this.database
+      .select()
+      .from(users)
+      .where(eq(users.role, 'OPERATOR'))
+      .limit(safeLimit)
+      .offset(offset);
+
+    const data = allUsers.map(({ password: _, ...user }) => user);
+
+    return {
+      data,
+      page: safePage,
+      limit: safeLimit,
+      total,
+    };
   }
 
   async findOne(id: number) {

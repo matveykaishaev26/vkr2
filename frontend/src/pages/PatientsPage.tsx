@@ -1,49 +1,54 @@
 import { useState } from 'react';
 import {
-  useGetPatientsQuery,
+  useGetPatientsPaginatedQuery,
   useCreatePatientMutation,
   useUpdatePatientMutation,
   useDeletePatientMutation,
-  useAssignPatientsMutation,
 } from '../store/api/api';
 import PatientForm from '../components/PatientForm';
 import DataTable from '../components/DataTable';
 
 const PatientsPage = () => {
-  const { data: patients = [], isLoading } = useGetPatientsQuery();
+  const [page, setPage] = useState(1);
+  const limit = 10;
+  const { data: patientsResponse, isLoading } = useGetPatientsPaginatedQuery({ page, limit });
   const [createPatient] = useCreatePatientMutation();
   const [updatePatient] = useUpdatePatientMutation();
   const [deletePatient] = useDeletePatientMutation();
-  const [assignPatients] = useAssignPatientsMutation();
   const [showForm, setShowForm] = useState(false);
   const [editingPatient, setEditingPatient] = useState<any>(null);
-  const [isAssigning, setIsAssigning] = useState(false);
+
+  const patients = patientsResponse?.data ?? [];
+  const total = patientsResponse?.total ?? patients.length;
 
   const handleCreate = async (data: any) => {
-    await createPatient(data);
-    setShowForm(false);
+    try {
+      await createPatient(data).unwrap();
+      setShowForm(false);
+      alert('Пациент успешно добавлен');
+    } catch (error) {
+      alert('Ошибка при добавлении пациента');
+    }
   };
 
   const handleUpdate = async (id: number, data: any) => {
-    await updatePatient({ id, data });
-    setEditingPatient(null);
+    try {
+      await updatePatient({ id, data }).unwrap();
+      setEditingPatient(null);
+      alert('Данные пациента обновлены');
+    } catch (error) {
+      alert('Ошибка при обновлении пациента');
+    }
   };
 
   const handleDelete = async (id: number) => {
     if (confirm('Вы уверены, что хотите удалить этого пациента?')) {
-      await deletePatient(id);
-    }
-  };
-
-  const handleAssign = async () => {
-    setIsAssigning(true);
-    try {
-      const result = await assignPatients().unwrap();
-      alert(`Распределение завершено. Назначено: ${result.assigned}, Не назначено: ${result.failed}`);
-    } catch (error) {
-      alert('Ошибка при распределении пациентов');
-    } finally {
-      setIsAssigning(false);
+      try {
+        await deletePatient(id).unwrap();
+        alert('Пациент удален');
+      } catch (error) {
+        alert('Ошибка при удалении пациента');
+      }
     }
   };
 
@@ -72,19 +77,18 @@ const PatientsPage = () => {
     <div>
       <div className="page-header">
         <h2>Пациенты</h2>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button className="btn btn-success" onClick={handleAssign} disabled={isAssigning}>
-            {isAssigning ? 'Распределение...' : 'Запустить распределение'}
-          </button>
-          <button className="btn btn-primary" onClick={() => setShowForm(true)}>
-            Добавить пациента
-          </button>
-        </div>
+        <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+          Добавить пациента
+        </button>
       </div>
 
       <DataTable
         columns={columns}
         data={tableData}
+        page={page}
+        limit={limit}
+        total={total}
+        onPageChange={setPage}
         onEdit={setEditingPatient}
         onDelete={handleDelete}
       />

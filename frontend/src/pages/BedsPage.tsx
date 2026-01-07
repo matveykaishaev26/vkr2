@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  useGetBedsQuery,
+  useGetBedsPaginatedQuery,
   useCreateBedMutation,
   useUpdateBedMutation,
   useDeleteBedMutation,
@@ -10,7 +10,9 @@ import DataTable from '../components/DataTable';
 import BedForm from '../components/BedForm';
 
 const BedsPage = () => {
-  const { data: beds = [], isLoading } = useGetBedsQuery();
+  const [page, setPage] = useState(1);
+  const limit = 10;
+  const { data: bedsResponse, isLoading } = useGetBedsPaginatedQuery({ page, limit });
   const { data: rooms = [] } = useGetRoomsQuery();
   const [createBed] = useCreateBedMutation();
   const [updateBed] = useUpdateBedMutation();
@@ -18,19 +20,37 @@ const BedsPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingBed, setEditingBed] = useState<any>(null);
 
+  const beds = bedsResponse?.data ?? [];
+  const total = bedsResponse?.total ?? beds.length;
+
   const handleCreate = async (data: any) => {
-    await createBed(data);
-    setShowForm(false);
+    try {
+      await createBed(data).unwrap();
+      setShowForm(false);
+      alert('Койка успешно добавлена');
+    } catch (error) {
+      alert('Ошибка при добавлении койки');
+    }
   };
 
   const handleUpdate = async (id: number, data: any) => {
-    await updateBed({ id, data });
-    setEditingBed(null);
+    try {
+      await updateBed({ id, data }).unwrap();
+      setEditingBed(null);
+      alert('Данные койки обновлены');
+    } catch (error) {
+      alert('Ошибка при обновлении койки');
+    }
   };
 
   const handleDelete = async (id: number) => {
     if (confirm('Вы уверены, что хотите удалить эту койку?')) {
-      await deleteBed(id);
+      try {
+        await deleteBed(id).unwrap();
+        alert('Койка удалена');
+      } catch (error) {
+        alert('Ошибка при удалении койки');
+      }
     }
   };
 
@@ -55,6 +75,10 @@ const BedsPage = () => {
       <DataTable
         columns={columns}
         data={beds}
+        page={page}
+        limit={limit}
+        total={total}
+        onPageChange={setPage}
         onEdit={setEditingBed}
         onDelete={handleDelete}
       />

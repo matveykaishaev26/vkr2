@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, ParseIntPipe, Query } from '@nestjs/common';
 import { BedsService } from './beds.service';
 import { OperatorGuard } from '../auth/auth.guard';
 
@@ -10,6 +10,16 @@ export class BedsController {
   @Get()
   async findAll() {
     return await this.bedsService.findAll();
+  }
+
+  @Get('paginated')
+  async findAllPaginated(
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+  ) {
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 10;
+    return await this.bedsService.findAllPaginated(pageNum, limitNum);
   }
 
   @Get(':id')

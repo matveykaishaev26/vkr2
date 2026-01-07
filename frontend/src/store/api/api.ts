@@ -24,13 +24,20 @@ export const api = createApi({
       query: () => '/patients',
       providesTags: ['Patients'],
     }),
+    getPatientsPaginated: builder.query<{ data: any[]; page: number; limit: number; total: number }, { page: number; limit: number }>({
+      query: ({ page, limit }) => ({
+        url: '/patients/paginated',
+        params: { page, limit },
+      }),
+      providesTags: ['Patients'],
+    }),
     createPatient: builder.mutation<any, any>({
       query: (body) => ({
         url: '/patients',
         method: 'POST',
         body,
       }),
-      invalidatesTags: ['Patients'],
+      invalidatesTags: ['Patients', 'Beds', 'Rooms', 'Wards'],
     }),
     updatePatient: builder.mutation<any, { id: number; data: any }>({
       query: ({ id, data }) => ({
@@ -38,19 +45,26 @@ export const api = createApi({
         method: 'PUT',
         body: data,
       }),
-      invalidatesTags: ['Patients'],
+      invalidatesTags: ['Patients', 'Beds', 'Rooms', 'Wards'],
     }),
     deletePatient: builder.mutation<void, number>({
       query: (id) => ({
         url: `/patients/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Patients'],
+      invalidatesTags: ['Patients', 'Beds', 'Rooms', 'Wards'],
     }),
 
     // Beds
     getBeds: builder.query<any[], void>({
       query: () => '/beds',
+      providesTags: ['Beds'],
+    }),
+    getBedsPaginated: builder.query<{ data: any[]; page: number; limit: number; total: number }, { page: number; limit: number }>({
+      query: ({ page, limit }) => ({
+        url: '/beds/paginated',
+        params: { page, limit },
+      }),
       providesTags: ['Beds'],
     }),
     createBed: builder.mutation<any, any>({
@@ -82,6 +96,13 @@ export const api = createApi({
       query: () => '/rooms',
       providesTags: ['Rooms'],
     }),
+    getRoomsPaginated: builder.query<{ data: any[]; page: number; limit: number; total: number }, { page: number; limit: number }>({
+      query: ({ page, limit }) => ({
+        url: '/rooms/paginated',
+        params: { page, limit },
+      }),
+      providesTags: ['Rooms'],
+    }),
     createRoom: builder.mutation<any, any>({
       query: (body) => ({
         url: '/rooms',
@@ -109,6 +130,13 @@ export const api = createApi({
     // Wards
     getWards: builder.query<any[], void>({
       query: () => '/wards',
+      providesTags: ['Wards'],
+    }),
+    getWardsPaginated: builder.query<{ data: any[]; page: number; limit: number; total: number }, { page: number; limit: number }>({
+      query: ({ page, limit }) => ({
+        url: '/wards/paginated',
+        params: { page, limit },
+      }),
       providesTags: ['Wards'],
     }),
     createWard: builder.mutation<any, any>({
@@ -188,6 +216,13 @@ export const api = createApi({
       query: () => '/operators',
       providesTags: ['Operators'],
     }),
+    getOperatorsPaginated: builder.query<{ data: any[]; page: number; limit: number; total: number }, { page: number; limit: number }>({
+      query: ({ page, limit }) => ({
+        url: '/operators/paginated',
+        params: { page, limit },
+      }),
+      providesTags: ['Operators'],
+    }),
     createOperator: builder.mutation<any, any>({
       query: (body) => ({
         url: '/operators',
@@ -216,18 +251,22 @@ export const api = createApi({
 
 export const {
   useGetPatientsQuery,
+  useGetPatientsPaginatedQuery,
   useCreatePatientMutation,
   useUpdatePatientMutation,
   useDeletePatientMutation,
   useGetBedsQuery,
+  useGetBedsPaginatedQuery,
   useCreateBedMutation,
   useUpdateBedMutation,
   useDeleteBedMutation,
   useGetRoomsQuery,
+  useGetRoomsPaginatedQuery,
   useCreateRoomMutation,
   useUpdateRoomMutation,
   useDeleteRoomMutation,
   useGetWardsQuery,
+  useGetWardsPaginatedQuery,
   useCreateWardMutation,
   useUpdateWardMutation,
   useDeleteWardMutation,
@@ -239,6 +278,7 @@ export const {
   useGetStatisticsQuery,
   useDownloadExcelReportMutation,
   useGetOperatorsQuery,
+  useGetOperatorsPaginatedQuery,
   useCreateOperatorMutation,
   useUpdateOperatorMutation,
   useDeleteOperatorMutation,
